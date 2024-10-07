@@ -13,7 +13,7 @@ az aks create -n $cluster -g $group `
     --network-plugin-mode overlay `
     --network-dataplane cilium `
     --node-resource-group "$group-infra" `
-    --node-taints CriticalAddonsOnly=true:NoSchedule
+    --nodepool-taints CriticalAddonsOnly=true:NoSchedule
 
 # get credentials
 az aks get-credentials -n $cluster -g $group
