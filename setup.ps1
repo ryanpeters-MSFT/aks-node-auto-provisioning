@@ -16,4 +16,4 @@ az aks create -n $cluster -g $group `
     --nodepool-taints CriticalAddonsOnly=true:NoSchedule
 
 # get credentials
-az aks get-credentials -n $cluster -g $group
+az aks get-credentials -n $cluster -g $group --overwrite-existing
