@@ -8,10 +8,7 @@ az group create -n $group -l eastus2
 az aks create -n $cluster -g $group `
     --node-provisioning-mode auto `
     -c 1 `
-    --os-sku AzureLinux `
     --network-plugin azure `
-    --network-plugin-mode overlay `
-    --network-dataplane cilium `
     --node-resource-group "$group-infra" `
     --nodepool-taints CriticalAddonsOnly=true:NoSchedule
 

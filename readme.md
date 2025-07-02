@@ -37,3 +37,4 @@ These `NodeClass` references are actually for type `AKSNodeClass` (in Azure) whi
 - The default node pool(s) don't expand, but will leverage NAP for expanding the system and user node pools.
 - Taint added to the system node pool are optional - as this will force the workload onto the NAP pools
 - Parameters `--network-plugin-mode overlay` and `--network-dataplane cilium` are not required, as these were previously a constraint while in public preview.
+- NAP does not require a specific Linux OS SKU (e.g., `AzureLinux`)
