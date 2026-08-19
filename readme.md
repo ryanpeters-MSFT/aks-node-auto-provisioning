@@ -30,7 +30,7 @@ With automatic NAP pools enabled, AKS normally creates two Karpenter [`NodePool`
 This setup uses `--node-provisioning-default-pools None` because CAS coexistence does not support those automatic pools. It creates these pools instead:
 
 - `linux` is a custom Karpenter NodePool and AKSNodeClass defined in `nodepool-linux.yaml`. It provisions on-demand, AMD64 Ubuntu nodes.
-- `casnodepool` is a standard Linux AKS node pool managed by CAS. It uses `Standard_D2s_v5`, starts with one node, and can scale from one to three nodes.
+- `casnodepool` is a standard Linux AKS node pool managed by CAS. It uses `Standard_D2s_v5`, is eligible for zones 1, 2, and 3, starts with one node, and can scale to three nodes.
 - `win01` is a standard AKS Windows node pool backed by a Virtual Machine Scale Set. It contains one `Standard_D2s_v5` node and is not managed by Karpenter.
 
 ### Linux SKU allowlist
@@ -46,9 +46,11 @@ This setup uses `--node-provisioning-default-pools None` because CAS coexistence
 
 ### Workload placement
 
-`workload-nap.yaml` requires `karpenter.sh/nodepool: linux` and tolerates only `autoscaling.azure.com/nap-block=true:NoSchedule`. Its six replicas are spread across the three West US 3 zones with `maxSkew: 1`. Zone spreading is required, while hostname spreading and pod anti-affinity are preferred so pods can still schedule when additional nodes are unavailable.
+`workload-nap.yaml` requires `karpenter.sh/nodepool: linux` and tolerates only `autoscaling.azure.com/nap-block=true:NoSchedule`. Its six replicas use a required zone spread with `maxSkew: 1`, preferred pod anti-affinity by hostname, and best-effort hostname spreading.
 
-`workload-cas.yaml` selects `agentpool: casnodepool` and tolerates only `autoscaling.azure.com/cas-block=true:NoSchedule`. This targets the standard Linux VMSS pool managed by CAS. The separate selectors and tolerations prevent both autoscalers from responding to the same pending pods.
+`workload-cas.yaml` selects `agentpool: casnodepool` and tolerates only `autoscaling.azure.com/cas-block=true:NoSchedule`. It applies the same zone and hostname spread rules to the CAS workload. The separate pool selectors and tolerations prevent both autoscalers from responding to the same pending pods.
+
+Both workloads use `topology.kubernetes.io/zone` with `whenUnsatisfiable: DoNotSchedule`, so pod counts across available zones cannot differ by more than one. The pool's `--zones 1 2 3` setting makes those zones eligible but does not guarantee that AKS creates one node in each zone.
 
 ### Cluster Autoscaler
 

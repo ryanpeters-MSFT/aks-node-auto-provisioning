@@ -58,6 +58,7 @@ az aks nodepool add -n $casPool -g $group --cluster-name $cluster `
     --node-vm-size Standard_D2s_v5 `
     --os-type Linux `
     --mode User `
+    --zones 1 2 3 `
     --vnet-subnet-id $nodeSubnetId `
     --enable-cluster-autoscaler `
     --min-count 1 `
