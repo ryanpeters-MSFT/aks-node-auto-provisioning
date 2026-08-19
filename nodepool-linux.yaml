@@ -1,15 +1,22 @@
-apiVersion: karpenter.sh/v1beta1
+apiVersion: karpenter.sh/v1
 kind: NodePool
 metadata:
-  name: default
+  name: linux
 spec:
   disruption:
-    consolidationPolicy: WhenUnderutilized
-    expireAfter: Never
+    consolidateAfter: 0s
+    consolidationPolicy: WhenEmptyOrUnderutilized
   template:
     spec:
+      taints:
+      - key: autoscaling.azure.com/nap-block
+        value: "true"
+        effect: NoSchedule
       nodeClassRef:
-        name: default
+        group: karpenter.azure.com
+        kind: AKSNodeClass
+        name: linux
+      expireAfter: Never
 
       # Requirements that constrain the parameters of provisioned nodes.
       # These requirements are combined with pod.spec.affinity.nodeAffinity rules.
@@ -28,7 +35,19 @@ spec:
         operator: In
         values:
         - on-demand
-      - key: karpenter.azure.com/sku-family
+      - key: karpenter.azure.com/sku-name
         operator: In
         values:
-        - D
+        - Standard_D2as_v5
+        - Standard_D4as_v5
+        - Standard_D8as_v5
+        - Standard_D2s_v5
+        - Standard_D4s_v5
+        - Standard_D8s_v5
+---
+apiVersion: karpenter.azure.com/v1beta1
+kind: AKSNodeClass
+metadata:
+  name: linux
+spec:
+  imageFamily: Ubuntu

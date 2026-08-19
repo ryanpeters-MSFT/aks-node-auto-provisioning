@@ -2,18 +2,24 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   labels:
-    app: nginx
-  name: nginx
+    app: nginx-cas
+  name: nginx-cas
 spec:
-  replicas: 10
+  replicas: 6
   selector:
     matchLabels:
-      app: nginx
+      app: nginx-cas
   template:
     metadata:
       labels:
-        app: nginx
+        app: nginx-cas
     spec:
+      tolerations:
+        - key: autoscaling.azure.com/cas-block
+          value: "true"
+          effect: NoSchedule
+      nodeSelector:
+        agentpool: casnodepool
       containers:
         - image: nginx
           name: nginx
@@ -22,22 +28,22 @@ spec:
           resources:
             requests:
               memory: 500Mi
-              cpu: 200m
+              cpu: 500m
             limits:
               memory: 500Mi
-              cpu: 200m
+              cpu: 500m
 ---
 apiVersion: v1
 kind: Service
 metadata:
   labels:
-    app: nginx
-  name: nginx
+    app: nginx-cas
+  name: nginx-cas
 spec:
   ports:
     - port: 80
       protocol: TCP
       targetPort: 80
   selector:
-    app: nginx
+    app: nginx-cas
   type: LoadBalancer
