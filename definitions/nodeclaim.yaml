@@ -1,8 +1,8 @@
-apiVersion: karpenter.sh/v1 # Required fixed API version; no default.
-kind: NodeClaim # Required fixed resource kind; no default.
-metadata: # Standard Kubernetes metadata; no default.
-  name: linux-sample # Required DNS-compatible object name; no default.
-spec: # Required desired launch configuration; no default.
+apiVersion: karpenter.sh/v1
+kind: NodeClaim
+metadata:
+  name: linux-sample
+spec:
   expireAfter: 720h # Default: 720h. Values: duration using s/m/h units, or Never.
   nodeClassRef: # Required provider configuration reference; no default.
     group: karpenter.azure.com # Required API group without '/'; no default.

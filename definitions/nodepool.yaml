@@ -1,8 +1,8 @@
-apiVersion: karpenter.sh/v1 # Required fixed API version; no default.
-kind: NodePool # Required fixed resource kind; no default.
-metadata: # Standard Kubernetes metadata; no default.
-  name: linux-sample # Required DNS-compatible object name; no default.
-spec: # Required provisioning and disruption configuration; no default.
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: linux-sample
+spec:
   disruption: # Optional disruption policy; default injects consolidateAfter: 0s.
     budgets: # Default: one always-active 10% budget; maximum 50 entries.
     - nodes: 10% # Default: 10%. Values: nonnegative count or percentage from 0%-100%.

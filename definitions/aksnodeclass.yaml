@@ -1,8 +1,8 @@
-apiVersion: karpenter.azure.com/v1beta1 # Required fixed API version; no default.
-kind: AKSNodeClass # Required fixed resource kind; no default.
-metadata: # Standard Kubernetes metadata; no default.
-  name: linux-sample # Required DNS-compatible object name; no default.
-spec: # Optional Azure launch configuration; no default.
+apiVersion: karpenter.azure.com/v1beta1
+kind: AKSNodeClass
+metadata:
+  name: linux-sample
+spec:
   artifactStreaming: # Optional artifact-streaming configuration; no default.
     enabled: false # No schema default; provider defaults false. Values: true, false.
   # fipsMode: Disabled # No default. Values: FIPS, Disabled; requires supported image and SKU.
