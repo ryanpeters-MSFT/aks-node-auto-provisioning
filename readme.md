@@ -13,14 +13,12 @@ kubectl apply -f .\workload-nap.yaml
 kubectl apply -f .\workload-cas.yaml
 ```
 
-The setup commands are unconditional. Rerunning the script can produce expected errors for resources that already exist; later commands continue unless Azure is still processing an earlier operation.
-
 ## Node Pools
 
 ### NAP creation flags
 
 - `--node-provisioning-mode Auto` enables NAP and its managed Karpenter controller for the cluster. Setting it to `Manual` disables NAP.
-- `--node-provisioning-default-pools None` prevents AKS from creating the standard `default` and `system-surge` Karpenter NodePools and their backing AKSNodeClasses. A custom NodePool therefore cannot reference `AKSNodeClass/default`; it must define and reference its own AKSNodeClass. The default value, `Auto`, creates the standard NAP resources.
+- `--node-provisioning-default-pools None` prevents AKS from creating the standard `default` and `system-surge` Karpenter NodePools. In this cluster, AKS also does not create `AKSNodeClass/default`, so the custom NodePool defines and references its own custom `AKSNodeClass`. The default value, `Auto`, creates the two standard NodePools and their required default configuration.
 
 With automatic NAP pools enabled, AKS normally creates two Karpenter [`NodePool`](https://karpenter.sh/docs/concepts/nodepools/) resources:
 
