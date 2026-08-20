@@ -64,6 +64,8 @@ The three Karpenter resources form a provisioning chain:
 - A [`NodePool`](https://karpenter.sh/docs/concepts/nodepools/) references an AKSNodeClass and defines scheduling, capacity, and disruption requirements.
 - A [`NodeClaim`](https://karpenter.sh/docs/concepts/nodeclaims/) represents a node requested by Karpenter from a matching NodePool. Its labels show the selected VM SKU, zone, capacity type, and owning NodePool.
 
+NodeClaims are normally generated and lifecycle-managed by Karpenter. Control their desired properties through `NodePool.spec.template`, configure Azure-specific settings through the referenced AKSNodeClass, and use pod scheduling constraints to influence selections such as VM SKU and zone. Karpenter resolves those constraints, creates the NodeClaim, updates its status, and replaces or deletes it when required. Although a NodeClaim can be created directly as an advanced low-level operation, generated NodeClaims should not be edited; update the NodePool or AKSNodeClass and allow Karpenter to replace affected nodes instead.
+
 Because automatic NAP pools are disabled in this sample deployment, `AKSNodeClass/default` does not exist. `nodepool-linux.yaml` therefore defines an Ubuntu `AKSNodeClass/linux`, and the custom `NodePool/linux` references it. If the NodePool references `default` instead, it reports `NodeClassNotFound` and cannot create NodeClaims.
 
 Custom labels and annotations can be added under `spec.template.metadata.labels` and `spec.template.metadata.annotations` in a NodePool. Karpenter applies the template metadata when it generates NodeClaims and nodes. For example, `nodepool-linux.yaml` applies the label `sample: linux`.
