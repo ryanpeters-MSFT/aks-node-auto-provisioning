@@ -7,6 +7,9 @@ spec:
     consolidateAfter: 0s
     consolidationPolicy: WhenEmptyOrUnderutilized
   template:
+    metadata:
+      labels:
+        sample: linux
     spec:
       taints:
       - key: autoscaling.azure.com/nap-block

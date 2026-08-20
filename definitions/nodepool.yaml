@@ -1,0 +1,69 @@
+apiVersion: karpenter.sh/v1 # Required fixed API version; no default.
+kind: NodePool # Required fixed resource kind; no default.
+metadata: # Standard Kubernetes metadata; no default.
+  name: linux-sample # Required DNS-compatible object name; no default.
+spec: # Required provisioning and disruption configuration; no default.
+  disruption: # Optional disruption policy; default injects consolidateAfter: 0s.
+    budgets: # Default: one always-active 10% budget; maximum 50 entries.
+    - nodes: 10% # Default: 10%. Values: nonnegative count or percentage from 0%-100%.
+      reasons: # No default means all reasons; values: Empty, Underutilized, Drifted.
+      - Empty
+      - Underutilized
+      - Drifted
+      schedule: "0 0 * * *" # No default; values: five-field UTC cron or @yearly/@monthly/@weekly/@daily/@midnight/@hourly.
+      duration: 1h # No default; values: hours/minutes; required when schedule is set.
+    consolidateAfter: 0s # Default: 0s. Values: duration using s/m/h units, or Never.
+    consolidationPolicy: WhenEmptyOrUnderutilized # Default: WhenEmptyOrUnderutilized. Values: WhenEmpty, WhenEmptyOrUnderutilized, Balanced.
+  limits: # Optional, no default; open map of resource names to Kubernetes quantities.
+    cpu: "100" # User-defined aggregate CPU limit; no default.
+    memory: 400Gi # User-defined aggregate memory limit; no default.
+    nodes: "50" # User-defined aggregate node-count limit; no default.
+  # replicas: 3 # No default; integer >= 0. Static mode disallows weight and CPU/memory limits.
+  template: # Required NodeClaim template; no default.
+    metadata: # Optional propagated metadata; no default.
+      annotations: # Optional user-defined string map; no default.
+        example.com/owner: platform
+      labels: # Optional user-defined Kubernetes label map; no default.
+        workload: linux-sample
+    spec: # Required launch configuration inherited by NodeClaims; no default.
+      expireAfter: 720h # Default: 720h. Values: duration using s/m/h units, or Never.
+      nodeClassRef: # Required provider configuration reference; no default.
+        group: karpenter.azure.com # Required API group without '/'; no default.
+        kind: AKSNodeClass # Required node class kind; provider-defined, no default.
+        name: linux-sample # Required node class name; user-defined, no default.
+      requirements: # Required selector list; no default, maximum 100 entries.
+      - key: kubernetes.io/arch # Required Kubernetes label key; no default, maximum 316 characters.
+        operator: In # Required; values: In, NotIn, Exists, DoesNotExist, Gt, Lt, Gte, Lte.
+        minValues: 1 # Optional, no default; values: 1-50 unique eligible values.
+        values: # No default; required for In/NotIn, empty for Exists/DoesNotExist, one integer for comparisons.
+        - amd64
+      - key: kubernetes.io/os
+        operator: In
+        values:
+        - linux
+      - key: karpenter.sh/capacity-type
+        operator: In
+        values:
+        - on-demand
+      - key: karpenter.azure.com/sku-name
+        operator: In
+        minValues: 2
+        values:
+        - Standard_D2as_v5
+        - Standard_D4as_v5
+        - Standard_D8as_v5
+        - Standard_D2s_v5
+        - Standard_D4s_v5
+        - Standard_D8s_v5
+      startupTaints: # Optional temporary taint list; no default.
+      - key: node.kubernetes.io/initializing # Required nonempty taint key; no default.
+        value: "true" # Optional Kubernetes label-style value; no default.
+        effect: NoSchedule # Required; values: NoSchedule, PreferNoSchedule, NoExecute.
+        # timeAdded: "2026-01-01T00:00:00Z" # Optional RFC 3339 timestamp; no default.
+      taints: # Optional persistent taint list; no default.
+      - key: autoscaling.azure.com/nap-block # Required nonempty taint key; no default.
+        value: "true" # Optional Kubernetes label-style value; no default.
+        effect: NoSchedule # Required; values: NoSchedule, PreferNoSchedule, NoExecute.
+        # timeAdded: "2026-01-01T00:00:00Z" # Optional RFC 3339 timestamp; no default.
+      terminationGracePeriod: 24h # No default; values: duration using s/m/h units.
+  weight: 10 # No schema default; omission behaves as 0. Values when set: 1-100; disallowed with replicas.

@@ -1,0 +1,50 @@
+apiVersion: karpenter.sh/v1 # Required fixed API version; no default.
+kind: NodeClaim # Required fixed resource kind; no default.
+metadata: # Standard Kubernetes metadata; no default.
+  name: linux-sample # Required DNS-compatible object name; no default.
+spec: # Required desired launch configuration; no default.
+  expireAfter: 720h # Default: 720h. Values: duration using s/m/h units, or Never.
+  nodeClassRef: # Required provider configuration reference; no default.
+    group: karpenter.azure.com # Required API group without '/'; no default.
+    kind: AKSNodeClass # Required node class kind; provider-defined, no default.
+    name: linux-sample # Required node class name; user-defined, no default.
+  requirements: # Required selector list; no default, maximum 100 entries.
+  - key: kubernetes.io/arch # Required Kubernetes label key; no default, maximum 316 characters.
+    operator: In # Required; values: In, NotIn, Exists, DoesNotExist, Gt, Lt, Gte, Lte.
+    minValues: 1 # Optional, no default; values: 1-50 unique eligible values.
+    values: # No default; required for In/NotIn, empty for Exists/DoesNotExist, one integer for comparisons.
+    - amd64
+  - key: kubernetes.io/os
+    operator: In
+    values:
+    - linux
+  - key: karpenter.sh/capacity-type
+    operator: In
+    values:
+    - on-demand
+  - key: karpenter.azure.com/sku-name
+    operator: In
+    minValues: 2
+    values:
+    - Standard_D2as_v5
+    - Standard_D4as_v5
+    - Standard_D8as_v5
+    - Standard_D2s_v5
+    - Standard_D4s_v5
+    - Standard_D8s_v5
+  resources: # Optional minimum node resources; no default.
+    requests: # No default; open map of resource names to Kubernetes quantities.
+      cpu: "2"
+      memory: 8Gi
+      pods: "30"
+  startupTaints: # Optional temporary taint list; no default.
+  - key: node.kubernetes.io/initializing # Required nonempty taint key; no default.
+    value: "true" # Optional Kubernetes label-style value; no default.
+    effect: NoSchedule # Required; values: NoSchedule, PreferNoSchedule, NoExecute.
+    # timeAdded: "2026-01-01T00:00:00Z" # Optional RFC 3339 timestamp; no default.
+  taints: # Optional persistent taint list; no default.
+  - key: autoscaling.azure.com/nap-block # Required nonempty taint key; no default.
+    value: "true" # Optional Kubernetes label-style value; no default.
+    effect: NoSchedule # Required; values: NoSchedule, PreferNoSchedule, NoExecute.
+    # timeAdded: "2026-01-01T00:00:00Z" # Optional RFC 3339 timestamp; no default.
+  terminationGracePeriod: 24h # No default; values: duration using s/m/h units.

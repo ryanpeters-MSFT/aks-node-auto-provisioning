@@ -58,11 +58,17 @@ The setup script registers the `Microsoft.ContainerService/AllowClusterAutoscale
 
 ## Karpenter Resources
 
-An Azure [`AKSNodeClass`](https://karpenter.sh/docs/concepts/nodeclasses/) defines provider-specific node settings such as the OS image and disk configuration. A NodePool references an AKSNodeClass and adds scheduling, capacity, and disruption requirements.
+The three Karpenter resources form a provisioning chain:
 
-A [`NodeClaim`](https://karpenter.sh/docs/concepts/nodeclaims/) represents a node requested by Karpenter. Its labels show the selected VM SKU, zone, capacity type, and owning NodePool.
+- An Azure [`AKSNodeClass`](https://karpenter.sh/docs/concepts/nodeclasses/) defines provider-specific node settings such as the OS image and disk configuration.
+- A [`NodePool`](https://karpenter.sh/docs/concepts/nodepools/) references an AKSNodeClass and defines scheduling, capacity, and disruption requirements.
+- A [`NodeClaim`](https://karpenter.sh/docs/concepts/nodeclaims/) represents a node requested by Karpenter from a matching NodePool. Its labels show the selected VM SKU, zone, capacity type, and owning NodePool.
 
-Because automatic NAP pools are disabled, `AKSNodeClass/default` does not exist. `nodepool-linux.yaml` therefore defines an Ubuntu `AKSNodeClass/linux`, and the custom `NodePool/linux` references it. If the NodePool references `default` instead, it reports `NodeClassNotFound` and cannot create NodeClaims.
+Because automatic NAP pools are disabled in this sample deployment, `AKSNodeClass/default` does not exist. `nodepool-linux.yaml` therefore defines an Ubuntu `AKSNodeClass/linux`, and the custom `NodePool/linux` references it. If the NodePool references `default` instead, it reports `NodeClassNotFound` and cannot create NodeClaims.
+
+Custom labels and annotations can be added under `spec.template.metadata.labels` and `spec.template.metadata.annotations` in a NodePool. Karpenter applies the template metadata when it generates NodeClaims and nodes. For example, `nodepool-linux.yaml` applies the label `sample: linux`.
+
+The `definitions` folder contains exhaustive, commented samples of all three CRDs: [`AKSNodeClass`](definitions/aksnodeclass.yaml), [`NodePool`](definitions/nodepool.yaml), and [`NodeClaim`](definitions/nodeclaim.yaml). These references list every available property along with schema defaults, possible values, and constraints where defined.
 
 ## Consolidation
 

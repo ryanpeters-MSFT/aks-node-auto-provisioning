@@ -1,0 +1,87 @@
+apiVersion: karpenter.azure.com/v1beta1 # Required fixed API version; no default.
+kind: AKSNodeClass # Required fixed resource kind; no default.
+metadata: # Standard Kubernetes metadata; no default.
+  name: linux-sample # Required DNS-compatible object name; no default.
+spec: # Optional Azure launch configuration; no default.
+  artifactStreaming: # Optional artifact-streaming configuration; no default.
+    enabled: false # No schema default; provider defaults false. Values: true, false.
+  # fipsMode: Disabled # No default. Values: FIPS, Disabled; requires supported image and SKU.
+  gpu: # Optional GPU driver configuration; no default.
+    mode: Driver # Default: Driver. Values: Driver, None.
+  imageFamily: Ubuntu # Default: Ubuntu. Values: Ubuntu, Ubuntu2204, Ubuntu2404, AzureLinux.
+  kubelet: # Optional kubelet configuration; no default.
+    allowedUnsafeSysctls: # No default; values: user-defined unsafe sysctl names or wildcard patterns.
+    - net.ipv4.tcp_keepalive_time
+    containerLogMaxFiles: 5 # Default: 5. Values: integer >= 2.
+    containerLogMaxSize: 50Mi # Default: 50Mi. Values: positive Kubernetes byte quantity.
+    cpuCFSQuota: true # Default: true. Values: true, false.
+    cpuCFSQuotaPeriod: 100ms # Default: 100ms. Values: duration from 1ms through 1s.
+    cpuManagerPolicy: none # Default: none. Values: none, static.
+    failSwapOn: false # No schema default. Values: true, false; must be false when swapFileSize is used.
+    imageGCHighThresholdPercent: 85 # No default. Values: 0-100 and greater than the low threshold.
+    imageGCLowThresholdPercent: 80 # No default. Values: 0-100 and less than the high threshold.
+    podPidsLimit: -1 # Provider default: -1 (unlimited). Values: integer process limit.
+    topologyManagerPolicy: none # Default: none. Values: restricted, best-effort, none, single-numa-node.
+  linuxOSConfig: # Optional Linux OS configuration; no default.
+    swapFileSize: 2Gi # No default. Values: positive Kubernetes byte quantity.
+    sysctls: # Optional supported sysctl map; no defaults for child properties.
+      fsAioMaxNr: 65536 # No default. Values: 65536-6553500 asynchronous I/O requests.
+      fsFileMax: 12000500 # No default. Values: 8192-12000500 kernel file handles.
+      fsInotifyMaxUserWatches: 1048576 # No default. Values: 781250-2097152 watches per user.
+      fsNrOpen: 1048576 # No default. Values: 8192-20000500 file handles.
+      kernelThreadsMax: 123830 # No default. Values: 20-513785 kernel threads.
+      netCoreNetdevMaxBacklog: 1000 # No default. Values: 1000-3240000 queued packets.
+      netCoreOptmemMax: 20480 # No default. Values: 20480-4194304 bytes per socket.
+      netCoreRmemDefault: 212992 # No default. Values: 212992-134217728 receive-buffer bytes.
+      netCoreRmemMax: 212992 # No default. Values: 212992-134217728 receive-buffer bytes.
+      netCoreSomaxconn: 4096 # No default. Values: 4096-3240000 queued connections.
+      netCoreWmemDefault: 212992 # No default. Values: 212992-134217728 send-buffer bytes.
+      netCoreWmemMax: 212992 # No default. Values: 212992-134217728 send-buffer bytes.
+      netIPv4IPLocalPortRange: "32768 60999" # No default. Values: "first last"; first 1024-60999, last 32768-65535.
+      netIPv4NeighDefaultGcThresh1: 4096 # No default. Values: 128-80000 minimum ARP entries.
+      netIPv4NeighDefaultGcThresh2: 8192 # No default. Values: 512-90000 soft maximum ARP entries.
+      netIPv4NeighDefaultGcThresh3: 16384 # No default. Values: 1024-100000 hard maximum ARP entries.
+      netIPv4TCPFinTimeout: 60 # No default. Values: 5-120 seconds.
+      netIPv4TCPKeepaliveIntvl: 75 # No default. Values: 10-90 seconds.
+      netIPv4TCPKeepaliveProbes: 9 # No default. Values: 1-15 probes.
+      netIPv4TCPKeepaliveTime: 7200 # No default. Values: 30-432000 seconds.
+      netIPv4TCPMaxSynBacklog: 4096 # No default. Values: 128-3240000 requests.
+      netIPv4TCPMaxTwBuckets: 32768 # No default. Values: 8000-1440000 sockets.
+      netIPv4TCPTwReuse: false # No default. Values: true, false.
+      netNetfilterNfConntrackBuckets: 65536 # No default. Values: 65536-524288 buckets.
+      netNetfilterNfConntrackMax: 131072 # No default. Values: 131072-2097152 connections.
+      vmMaxMapCount: 65530 # No default. Values: 65530-262144 memory-map areas.
+      vmSwappiness: 60 # No default. Values: 0-100.
+      vmVfsCachePressure: 100 # No default. Values: 0-100.
+    transparentHugePageDefrag: madvise # No default. Values: always, defer, defer+madvise, madvise, never.
+    transparentHugePageEnabled: madvise # No default. Values: always, madvise, never.
+  # localDNS: # Optional Local DNS configuration; no default.
+  #   mode: Preferred # Required when localDNS is set; no default. Values: Preferred, Required, Disabled.
+  #   kubeDNSOverrides: # Required when localDNS is set; no default, maximum 100 entries.
+  #   - zone: cluster.local # Required, no default. Values: valid DNS zone from 1-254 characters, or ".".
+  #     cacheDuration: 30s # Required, no default. Values: duration using s/m/h units.
+  #     forwardDestination: ClusterCoreDNS # Required, no default. Values: ClusterCoreDNS, VnetDNS.
+  #     forwardPolicy: Sequential # Required, no default. Values: Sequential, RoundRobin, Random.
+  #     maxConcurrent: 1000 # Required, no default. Values: integer >= 0.
+  #     protocol: PreferUDP # Required, no default. Values: PreferUDP, ForceTCP.
+  #     queryLogging: Error # Required, no default. Values: Error, Log.
+  #     serveStale: Verify # Required, no default. Values: Verify, Immediate, Disable.
+  #     serveStaleDuration: 3m # Required, no default. Values: duration using s/m/h units.
+  #   vnetDNSOverrides: # Required when localDNS is set; no default, maximum 100 entries.
+  #   - zone: "." # Required, no default. Values: valid DNS zone from 1-254 characters, or ".".
+  #     cacheDuration: 30s # Required, no default. Values: duration using s/m/h units.
+  #     forwardDestination: VnetDNS # Required, no default. Values: ClusterCoreDNS, VnetDNS.
+  #     forwardPolicy: Sequential # Required, no default. Values: Sequential, RoundRobin, Random.
+  #     maxConcurrent: 1000 # Required, no default. Values: integer >= 0.
+  #     protocol: PreferUDP # Required, no default. Values: PreferUDP, ForceTCP.
+  #     queryLogging: Error # Required, no default. Values: Error, Log.
+  #     serveStale: Verify # Required, no default. Values: Verify, Immediate, Disable.
+  #     serveStaleDuration: 3m # Required, no default. Values: duration using s/m/h units.
+  maxPods: 110 # No schema default; provider derives by network mode. Values: 10-250.
+  osDiskSizeGB: 128 # Default: 128. Values: 30-2048 GB.
+  security: # Optional security configuration; no default.
+    encryptionAtHost: false # No default. Values: true, false.
+  tags: # Optional Azure tag string map; no default, values are user-defined.
+    environment: sample
+    managed-by: karpenter
+  # vnetSubnetID: /subscriptions/.../subnets/snet-aks-nodes # No default; value must be a complete Azure subnet resource ID.
